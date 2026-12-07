@@ -12,8 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      REPOS: "zephyrproject-rtos/zephyr mcu-tools/mcuboot"   # edit me
-      KEYWORDS: "pic32cm saml11 ls00"                        # edit me
+      REPOS: "zephyrproject-rtos/zephyr mcu-tools/mcuboot"
+      KEYWORDS: "pic32cm saml11 ls00"
     steps:
       - name: Search issues and PRs updated in last 24h
         run: |
@@ -42,4 +42,4 @@ jobs:
           subject: "PIC32CM LS00 upstream digest"
           to: sujand.ec24@bitsathy.ac.in
           from: PIC32CM Monitor <${{ secrets.MAIL_USERNAME }}>
-          body:
+          body: file://report.md
