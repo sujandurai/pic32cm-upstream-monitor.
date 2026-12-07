@@ -1,0 +1,45 @@
+name: Monitor PIC32CM LS00 upstream
+on:
+  schedule:
+    - cron: "0 3 * * *"      # daily at 03:00 UTC (8:30 AM IST)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPOS: "zephyrproject-rtos/zephyr mcu-tools/mcuboot"   # edit me
+      KEYWORDS: "pic32cm saml11 ls00"                        # edit me
+    steps:
+      - name: Search issues and PRs updated in last 24h
+        run: |
+          SINCE=$(date -u -d '1 day ago' +%Y-%m-%d)
+          : > report.md
+          for repo in $REPOS; do
+            for kw in $KEYWORDS; do
+              gh search issues "$kw" --repo "$repo" --updated ">=$SINCE" \
+                --json number,title,url,state,labels,updatedAt \
+                --jq '.[] | "- [\(.state)] \(.title) (\(.url)) labels: \([.labels[].name]|join(","))"' \
+                >> report.md || true
+            done
+          done
+          sort -u report.md -o report.md
+          if [ -s report.md ]; then echo "HAS_DATA=1" >> "$GITHUB_ENV"; fi
+
+      - name: Send email
+        if: env.HAS_DATA == '1'
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: "PIC32CM LS00 upstream digest"
+          to: sujand.ec24@bitsathy.ac.in
+          from: PIC32CM Monitor <${{ secrets.MAIL_USERNAME }}>
+          body:
