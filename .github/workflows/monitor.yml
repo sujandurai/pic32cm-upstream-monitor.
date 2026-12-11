@@ -1,7 +1,8 @@
 name: Monitor PIC32CM LS00 upstream
+
 on:
   schedule:
-    - cron: "0 3 * * *"          # daily 03:00 UTC (8:30 AM IST)
+    - cron: "0 3 * * *"          # daily 03:00 UTC = 8:30 AM IST
   workflow_dispatch:
     inputs:
       days:
@@ -25,10 +26,11 @@ jobs:
       - name: Search and build report
         run: |
           python3 scripts/scan.py
-          if [ -f report.html ]; then echo "HAS_DATA=1" >> "$GITHUB_ENV"; fi
+          if [ ! -f report.html ]; then
+            echo "<h2>PIC32CM LS00 upstream digest</h2><p>No new issues or PRs matching your keywords in the last $DAYS day(s).</p>" > report.html
+          fi
 
       - name: Send email
-        if: env.HAS_DATA == '1'
         uses: dawidd6/action-send-mail@v3
         with:
           server_address: smtp.gmail.com
@@ -38,5 +40,5 @@ jobs:
           password: pcssgtvkjyrpszws
           subject: "PIC32CM LS00 upstream digest"
           to: sujand.ec24@bitsathy.ac.in
-          from: PIC32CM Monitor <${{ secrets.MAIL_USERNAME }}>
+          from: PIC32CM Monitor <jdsoffical07@gmail.com>
           html_body: file://report.html
