@@ -34,8 +34,8 @@ jobs:
           server_address: smtp.gmail.com
           server_port: 465
           secure: true
-          username: ${{ secrets.MAIL_USERNAME }}
-          password: ${{ secrets.MAIL_PASSWORD }}
+          username: jdsoffical07@gmail.com
+          password: pcssgtvkjyrpszws
           subject: "PIC32CM LS00 upstream digest"
           to: sujand.ec24@bitsathy.ac.in
           from: PIC32CM Monitor <${{ secrets.MAIL_USERNAME }}>
